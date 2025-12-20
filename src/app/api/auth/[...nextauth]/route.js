@@ -8,7 +8,6 @@ export const authOptions = {
     CredentialsProvider({
       name: "Credentials",
 
-      // 1️⃣ এখানে username → email করলাম
       credentials: {
         email: {
           label: "Email",
@@ -57,7 +56,7 @@ export const authOptions = {
       return baseUrl;
     },
     async session({ session, token }) {
-      session.role = token.role; // ✅ now token.role exists
+      session.role = token.role;
       return session;
     },
 
