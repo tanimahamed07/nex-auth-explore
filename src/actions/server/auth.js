@@ -24,5 +24,10 @@ export const postUser = async (payload) => {
       success: true,
       message: `user created with ${result.insertedId.toString()}`,
     };
+  }else{
+    return {
+      success: false,
+      message: 'something went wrong, try again',
+    };
   }
 };

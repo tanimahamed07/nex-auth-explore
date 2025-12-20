@@ -1,41 +1,74 @@
+import { dbConnect } from "@/lib/dbConnect";
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-
-const userList = [
-  { name: "hablu", password: "1234" },
-  { name: "bablu", password: "1234" },
-  { name: "dablu", password: "1234" },
-];
+import bcrypt from "bcryptjs";
 
 export const authOptions = {
   providers: [
     CredentialsProvider({
       name: "Credentials",
+
+      // 1️⃣ এখানে username → email করলাম
       credentials: {
-        username: { label: "Username", type: "text", placeholder: "User Name" },
-        password: { label: "Password", type: "password" },
-        secretCode: { label: "Secret Code", type: "number", placeholder: "enter code" },
+        email: {
+          label: "Email",
+          type: "email",
+          placeholder: "Enter Email",
+        },
+        password: {
+          label: "Password",
+          type: "password",
+          placeholder: "Enter Password",
+        },
       },
 
-      async authorize(credentials, req) {
-        const { username, password, secretCode } = credentials;
+      async authorize(credentials) {
+        const { email, password } = credentials;
 
-        const user = userList.find((u) => u.name == username);
-        if (!user) return null;
+        const users = await dbConnect("users");
 
-        const isPassword = user.password == password;
+        const user = await users.findOne({
+          email: email,
+        });
 
-        if (isPassword) {
-          return {
-            id: username,
-            name: user.name,
-          };
+        if (!user) {
+          return null;
         }
 
-        return null;
+        const isPasswordOk = await bcrypt.compare(password, user.password);
+
+        if (!isPasswordOk) {
+          return null;
+        }
+        return {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        };
       },
     }),
   ],
+  callbacks: {
+    async signIn({ user, account, profile, email, credentials }) {
+      return true;
+    },
+    async redirect({ url, baseUrl }) {
+      return baseUrl;
+    },
+    async session({ session, token }) {
+      session.role = token.role; // ✅ now token.role exists
+      return session;
+    },
+
+    async jwt({ token, user, account, profile, isNewUser }) {
+      if (user) {
+        token.email = user.email;
+        token.role = user.role;
+      }
+      return token;
+    },
+  },
 
   session: {
     strategy: "jwt",
@@ -45,4 +78,5 @@ export const authOptions = {
 };
 
 const handler = NextAuth(authOptions);
+
 export { handler as GET, handler as POST };
