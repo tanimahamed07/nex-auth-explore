@@ -4,10 +4,18 @@ import { IoShieldCheckmarkSharp } from "react-icons/io5";
 import { SiMongodb } from "react-icons/si";
 import Link from "next/link";
 import LoginButton from "@/components/LoginButton";
-export default function Home() {
+import UserCard from "@/components/UserCard";
+import { getServerSession } from "next-auth";
+import { authOptions } from "./api/auth/[...nextauth]/route";
+export default async function Home() {
+  const session = await getServerSession(authOptions);
   return (
     <div className="min-h-screen relative flex flex-col justify-center items-center gap-5 ">
       <div className=" flex gap-5 space-x-4 items-center">
+        <div>
+          <h2 className="font-bold">user -client</h2>
+          <div className="border-2 p-4 rounded">{JSON.stringify(session)}</div>
+        </div>
         <FaReact
           size={40}
           className="animate-spin duration-1000 text-sky-400"
@@ -25,6 +33,7 @@ export default function Home() {
           Register
         </Link>
       </div>
+      <UserCard></UserCard>
     </div>
   );
 }

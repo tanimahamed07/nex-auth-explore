@@ -1,36 +1,48 @@
-import NextAuth from "next-auth"
-import CredentialsProvider from "next-auth/providers/credentials"
+import NextAuth from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+
+const userList = [
+  { name: "hablu", password: "1234" },
+  { name: "bablu", password: "1234" },
+  { name: "dablu", password: "1234" },
+];
 
 export const authOptions = {
-  // Configure one or more authentication providers
   providers: [
     CredentialsProvider({
-    // The name to display on the sign in form (e.g. 'Sign in with...')
-    name: 'Credentials',
-    credentials: {
-      username: { label: "Username", type: "text", placeholder: "jsmith" },
-      password: { label: "Password", type: "password" }
-    },
-    async authorize(credentials, req) {
-      // You need to provide your own logic here that takes the credentials
-      // submitted and returns either a object representing a user or value
-      // that is false/null if the credentials are invalid.
-      // e.g. return { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
-      // You can also use the `req` object to obtain additional parameters
-      // (i.e., the request IP address)
-      const res = await fetch("/your/endpoint", {
-        method: 'POST',
-        body: JSON.stringify(credentials),
-        headers: { "Content-Type": "application/json" }
-      })
-      const user = await res.json()
+      name: "Credentials",
+      credentials: {
+        username: { label: "Username", type: "text", placeholder: "User Name" },
+        password: { label: "Password", type: "password" },
+        secretCode: { label: "Secret Code", type: "number", placeholder: "enter code" },
+      },
 
-    // my own login logic 
-      return null
-    }
-  })
+      async authorize(credentials, req) {
+        const { username, password, secretCode } = credentials;
+
+        const user = userList.find((u) => u.name == username);
+        if (!user) return null;
+
+        const isPassword = user.password == password;
+
+        if (isPassword) {
+          return {
+            id: username,
+            name: user.name,
+          };
+        }
+
+        return null;
+      },
+    }),
   ],
-}
 
-const handler = NextAuth(authOptions)
-export { handler as GET, handler as POST }
+  session: {
+    strategy: "jwt",
+  },
+
+  secret: process.env.NEXTAUTH_SECRET,
+};
+
+const handler = NextAuth(authOptions);
+export { handler as GET, handler as POST };
