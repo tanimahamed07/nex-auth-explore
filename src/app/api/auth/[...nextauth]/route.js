@@ -1,5 +1,6 @@
 import { dbConnect } from "@/lib/dbConnect";
 import NextAuth from "next-auth";
+import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 
@@ -47,6 +48,10 @@ export const authOptions = {
         };
       },
     }),
+    GoogleProvider({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET
+  })
   ],
   callbacks: {
     async signIn({ user, account, profile, email, credentials }) {
